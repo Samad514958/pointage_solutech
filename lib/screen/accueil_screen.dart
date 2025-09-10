@@ -65,14 +65,12 @@ class AccueilScreen extends StatelessWidget {
               onTap: () => navigateTo(context, const EmpreinteScreen()),
             ),
 
-            const Spacer(), // pousse le texte vers le bas
+            const Spacer(),
 
-            // Texte de copyright
+
             const Text(
               "Copyright © 2025 DJIMAH Samad\n"
-                  "Tous droits réservés.\n\n"
-                  "Ce projet \"pointage_solutech\" est la propriété de DJIMAH Samad.\n"
-                  "Vous pouvez utiliser, modifier ou distribuer ce projet uniquement avec l’autorisation explicite de l’auteur.",
+                  "Tous droits réservés.\n\n",
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,

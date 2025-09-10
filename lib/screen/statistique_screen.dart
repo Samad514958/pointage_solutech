@@ -1,9 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import 'package:pointage_solutech/model/employe.dart';
 import 'package:pointage_solutech/model/pointage.dart';
-import 'package:pointage_solutech/widget/statistiques_card.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 class StatistiqueScreen extends StatefulWidget {
@@ -21,9 +19,14 @@ class _StatistiqueScreenState extends State<StatistiqueScreen> {
     if (filtre == 'Semaine') {
       final lundi = now.subtract(Duration(days: now.weekday - 1));
       final dimanche = lundi.add(const Duration(days: 6));
-      return pointages.where((p) => p.dateHeure.isAfter(lundi) && p.dateHeure.isBefore(dimanche)).toList();
+      return pointages
+          .where((p) =>
+      p.dateHeure.isAfter(lundi) && p.dateHeure.isBefore(dimanche))
+          .toList();
     } else if (filtre == 'Mois') {
-      return pointages.where((p) => p.dateHeure.month == now.month && p.dateHeure.year == now.year).toList();
+      return pointages
+          .where((p) => p.dateHeure.month == now.month && p.dateHeure.year == now.year)
+          .toList();
     } else {
       return pointages;
     }
@@ -32,15 +35,19 @@ class _StatistiqueScreenState extends State<StatistiqueScreen> {
   @override
   Widget build(BuildContext context) {
     final employes = Hive.box<Employe>('employes').values.toList();
-    final pointages = _filtrerPointages(Hive.box<Pointage>('pointages').values.toList());
+    final pointages =
+    _filtrerPointages(Hive.box<Pointage>('pointages').values.toList());
     final totalEmployes = employes.length;
     final totalPointages = pointages.length;
     final totalRetards = pointages.where((p) => p.enRetard).length;
-    final moyenneHeureArrivee = pointages.map((e) => e.dateHeure.hour ?? 0).fold(0, (a, b) => a + b) /
+    final moyenneHeureArrivee = pointages
+        .map((e) => e.dateHeure.hour)
+        .fold(0, (a, b) => a + b) /
         (pointages.isNotEmpty ? pointages.length : 1);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Statistiques Globales'),
+      appBar: AppBar(
+        title: const Text('Statistiques Globales'),
         backgroundColor: Colors.blue,
       ),
       body: Padding(
@@ -62,6 +69,7 @@ class _StatistiqueScreenState extends State<StatistiqueScreen> {
                 crossAxisCount: 2,
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
+                childAspectRatio: 1.1,
                 children: [
                   StatistiqueCard(
                     titre: 'Employés enregistrés',
@@ -123,6 +131,59 @@ class _StatistiqueScreenState extends State<StatistiqueScreen> {
                 ),
                 swapAnimationDuration: const Duration(milliseconds: 800),
                 swapAnimationCurve: Curves.easeInOut,
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class StatistiqueCard extends StatelessWidget {
+  final String titre;
+  final String valeur;
+  final IconData icone;
+  final Color couleur;
+
+  const StatistiqueCard({
+    super.key,
+    required this.titre,
+    required this.valeur,
+    required this.icone,
+    required this.couleur,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: couleur,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icone, size: 32, color: Colors.white),
+            const SizedBox(height: 8),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                titre,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              valeur,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
               ),
             )
           ],
